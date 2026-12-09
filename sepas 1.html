@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سامانه هوشمند خدمات مهمان هتل — نسخه دمو</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+<style>
+  :root {
+    /* طیف زرشکی اختصاصی بر اساس تصویر ارسالی */
+    --burgundy: #6c2253;
+    --burgundy-dark: #491337;
+    --burgundy-deep: #2e0922;
+    --burgundy-light: #faf0f6;
+    --burgundy-border: #e3c4d7;
+
+    /* طیف طلایی چرک و عتیقه (Antique Gold) */
+    --gold: #b38e44;
+    --gold-dark: #7a5e24;
+    --gold-light: #fbf6ea;
+    --gold-border: #dfcf9e;
+    --gold-gradient: linear-gradient(135deg, #c5a059, #8e6c27);
+
+    /* رنگ‌های زمینه، کارت و متن */
+    --bg: #f5f2ec;
+    --card: #ffffff;
+    --text: #261622;
+    --muted: #73626e;
+    --border: #e4ddd5;
+    --border-light: #ede7df;
+
+    /* وضعیت‌ها هماهنگ با تم لوکس هتل */
+    --status-wait-bg: #fef8eb; --status-wait-txt: #8c6820; --status-wait-border: #b38e44;
+    --status-doing-bg: #eef5fc; --status-doing-txt: #1d528f; --status-doing-border: #2563eb;
+    --status-done-bg: #edf8f1; --status-done-txt: #166534; --status-done-border: #16a34a;
+    --status-cancel-bg: #f1edec; --status-cancel-txt: #6d5b59;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0;
+    font-family: 'Vazirmatn', 'Segoe UI', Tahoma, system-ui, sans-serif;
+    background: var(--bg); color: var(--text);
+    font-size: 14px;
+  }
+
+  /* نوار بالای پرزنت */
+  .demo-topbar {
+    background: var(--burgundy-deep); color: #fff; padding: 12px 24px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px; border-bottom: 3px solid var(--gold);
+  }
+  .demo-topbar-title { display: flex; align-items: center; gap: 10px; }
+  .demo-topbar-title h1 { margin: 0; font-size: 17px; font-weight: 700; color: #fff; }
+  .demo-badge {
+    background: rgba(179, 142, 68, 0.25); border: 1px solid var(--gold);
+    padding: 3px 10px; border-radius: 6px; font-size: 11px; color: #f3dfb5;
+  }
+  .demo-topbar-actions { display: flex; align-items: center; gap: 12px; font-size: 12px; color: #d6c6cf; }
+  .btn-reset {
+    background: #991b1b; color: #fff; border: 1px solid #b91c1c;
+    padding: 7px 14px; border-radius: 8px; font-size: 12px;
+    cursor: pointer; font-family: inherit; font-weight: 600; transition: 0.2s;
+  }
+  .btn-reset:hover { background: #b91c1c; }
+
+  /* ساختار دو تکه صفحه */
+  .split-Workspace {
+    max-width: 1600px; margin: 0 auto; padding: 20px;
+    display: grid; grid-template-columns: 410px 1fr; gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 1100px) {
+    .split-Workspace { grid-template-columns: 1fr; }
+  }
+
+  .view-label {
+    background: var(--burgundy-dark); color: #fff; padding: 10px 16px;
+    border-radius: 12px; margin-bottom: 14px; border: 1px solid var(--gold);
+    display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 4px 10px rgba(73, 19, 55, 0.15);
+  }
+  .view-label strong { font-size: 13.5px; display: flex; align-items: center; gap: 8px; color: #fbf6ea; }
+  .view-label span { font-size: 11px; color: #f0debb; background: rgba(0,0,0,0.25); padding: 3px 8px; border-radius: 99px; }
+
+  /* سمت راست: قاب موبایل مهمان */
+  .qr-simulator {
+    background: #fff; padding: 10px 14px; border-radius: 12px;
+    margin-bottom: 14px; border: 2px dashed var(--gold);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .qr-simulator label { margin: 0; font-size: 12px; font-weight: 700; color: var(--burgundy); }
+  .qr-simulator select {
+    width: auto; margin: 0; padding: 6px 10px; font-size: 13px;
+    font-weight: 700; border: 1px solid var(--gold); background: var(--gold-light);
+    color: var(--gold-dark); cursor: pointer; border-radius: 8px;
+  }
+
+  .phone-mockup {
+    background: #ffffff; border: 10px solid var(--burgundy-deep); border-radius: 36px;
+    box-shadow: 0 20px 30px -10px rgba(46, 9, 34, 0.25);
+    overflow: hidden; position: relative;
+  }
+  .phone-notch {
+    background: var(--burgundy-deep); width: 130px; height: 18px;
+    margin: 0 auto; border-radius: 0 0 14px 14px;
+  }
+  .phone-header {
+    background: linear-gradient(135deg, var(--burgundy), var(--burgundy-dark));
+    color: #fff; padding: 16px; margin-top: -8px; border-bottom: 2px solid var(--gold);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .phone-header h2 { margin: 0; font-size: 15px; color: #fff; }
+  .phone-header p { margin: 2px 0 0; font-size: 11px; color: #f3dfb5; }
+  .room-pill {
+    background: rgba(255,255,255,0.15); border: 1px solid var(--gold-border);
+    padding: 5px 12px; border-radius: 10px; text-align: center;
+  }
+  .room-pill small { display: block; font-size: 9.5px; color: #f3dfb5; }
+  .room-pill strong { font-size: 15px; color: #fff; }
+
+  .phone-body {
+    padding: 14px; max-height: 750px; overflow-y: auto; background: #faf8f5;
+  }
+
+  /* سمت چپ: داشبورد کارمند */
+  .desktop-mockup {
+    background: #ffffff; border-radius: 16px; border: 1px solid var(--border);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.04); overflow: hidden;
+  }
+  .desktop-topbar {
+    background: #fff; padding: 16px 24px; border-bottom: 2px solid var(--border-light);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  }
+  .desktop-topbar h2 { margin: 0; font-size: 17px; color: var(--burgundy-dark); display: flex; align-items: center; gap: 8px; }
+  .desktop-body { padding: 20px; background: #faf8f5; }
+
+  /* ردیف شاخص‌های کلیدی (KPIs) */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px;
+  }
+  @media (max-width: 768px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .kpi-card {
+    background: #fff; padding: 14px 16px; border-radius: 12px;
+    border: 1px solid var(--border); display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+  }
+  .kpi-icon {
+    width: 44px; height: 44px; border-radius: 10px; font-size: 19px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .kpi-info span { display: block; font-size: 11.5px; color: var(--muted); }
+  .kpi-info strong { font-size: 19px; font-weight: 800; color: var(--burgundy-dark); }
+
+  .card {
+    background: var(--card); border-radius: 14px; padding: 16px;
+    margin-bottom: 14px; border: 1px solid var(--border);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  }
+  .card-title { margin: 0 0 12px; font-size: 14.5px; font-weight: 700; color: var(--burgundy-dark); display: flex; justify-content: space-between; align-items: center; }
+  label { display: block; margin-bottom: 10px; font-size: 12.5px; font-weight: 600; color: var(--text); }
+  input, select, textarea {
+    display: block; width: 100%; margin-top: 5px;
+    padding: 9px 12px; border: 1px solid var(--border);
+    border-radius: 8px; font-family: inherit; font-size: 13px;
+    background: #fff; transition: 0.15s; color: var(--text);
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--burgundy); background: #fff;
+    box-shadow: 0 0 0 3px rgba(108, 34, 83, 0.12);
+  }
+  
+  .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; }
+  .chip {
+    background: var(--burgundy-light); color: var(--burgundy);
+    border: 1px solid var(--burgundy-border); padding: 4px 10px; border-radius: 99px;
+    font-size: 11px; cursor: pointer; font-family: inherit; font-weight: 600; transition: 0.15s;
+  }
+  .chip:hover { background: var(--burgundy); color: #fff; border-color: var(--burgundy); }
+
+  .btn-primary {
+    width: 100%; background: var(--burgundy); color: #fff; border: none;
+    padding: 11px; border-radius: 8px; font-size: 13.5px;
+    font-weight: 700; cursor: pointer; font-family: inherit; transition: 0.2s;
+    box-shadow: 0 2px 6px rgba(108, 34, 83, 0.25);
+  }
+  .btn-primary:hover { background: var(--burgundy-dark); }
+
+  .msg {
+    margin-top: 10px; padding: 10px; border-radius: 8px;
+    font-size: 12px; font-weight: 600; display: none; text-align: center;
+  }
+  .msg.show { display: block; }
+  .msg.ok { background: var(--status-done-bg); color: var(--status-done-txt); border: 1px solid #bbf7d0; }
+
+  /* کارت‌های درخواست */
+  .request {
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; margin-bottom: 12px; background: #fff;
+    border-right: 5px solid var(--status-wait-border);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02); transition: 0.2s;
+  }
+  .request.status-doing { border-right-color: var(--status-doing-border); }
+  .request.status-done { border-right-color: var(--status-done-border); background: #fdfdfd; }
+  .request.status-canceled { border-right-color: var(--muted); opacity: 0.65; }
+
+  .req-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .req-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  
+  .badge {
+    padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 700;
+    background: var(--status-wait-bg); color: var(--status-wait-txt); border: 1px solid var(--gold-border);
+  }
+  .badge.status-doing { background: var(--status-doing-bg); color: var(--status-doing-txt); border-color: #bfdbfe; }
+  .badge.status-done { background: var(--status-done-bg); color: var(--status-done-txt); border-color: #bbf7d0; }
+  .badge.status-canceled { background: var(--status-cancel-bg); color: var(--status-cancel-txt); border-color: var(--border); }
+
+  .prio-badge { padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+  .prio-عادی { background: #f4efe9; color: var(--muted); }
+  .prio-فوری { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+  .prio-VIP { background: var(--gold-light); color: var(--gold-dark); border: 1px solid var(--gold); }
+
+  .req-meta { color: var(--muted); font-size: 11px; margin-bottom: 10px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .req-desc { margin-bottom: 12px; font-size: 13.5px; line-height: 1.6; color: var(--text); font-weight: 500; }
+
+  .staff-controls {
+    background: #fdfbf9; padding: 10px; border-radius: 8px;
+    border: 1px solid var(--border); margin-bottom: 10px;
+    display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  }
+  .control-group { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .control-group select {
+    width: auto; margin: 0; padding: 5px 8px; font-size: 12px; background: #fff;
+  }
+
+  .req-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .btn-action {
+    background: #fff; border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;
+    cursor: pointer; font-family: inherit; color: var(--text); transition: 0.15s;
+  }
+  .btn-action:hover { background: #f5f2ec; }
+  .btn-action.doing { background: #1d528f; color: #fff; border-color: #1d528f; }
+  .btn-action.ok { background: var(--status-done-txt); color: #fff; border-color: var(--status-done-txt); }
+  .btn-action.cancel { color: #991b1b; border-color: #fca5a5; }
+  .btn-action.cancel:hover { background: #fee2e2; }
+
+  .comments-box {
+    margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border);
+  }
+  .comment-item {
+    padding: 7px 10px; border-radius: 8px; font-size: 12px; margin-bottom: 6px; line-height: 1.5;
+  }
+  .comment-staff { background: var(--burgundy-light); border-right: 3px solid var(--burgundy); }
+  .comment-guest { background: #f5f2ec; border-right: 3px solid var(--gold); }
+  .comment-head { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-bottom: 2px; font-weight: 700; }
+  
+  .comment-form { display: flex; gap: 6px; margin-top: 8px; }
+  .comment-form input { margin: 0; padding: 6px 10px; font-size: 12px; background: #fff; }
+  .comment-form button {
+    background: var(--burgundy-dark); color: #fff; border: none; padding: 0 12px;
+    border-radius: 6px; font-size: 12px; cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .comment-form button:hover { background: var(--burgundy-deep); }
+
+  .rating-box {
+    margin-top: 10px; padding: 10px; border-radius: 8px;
+    background: var(--gold-light); border: 1px solid var(--gold-border); text-align: center;
+  }
+  .star-select { display: inline-flex; gap: 4px; direction: ltr; margin: 6px 0; flex-direction: row-reverse; }
+  .star-btn {
+    background: none; border: none; font-size: 22px; cursor: pointer;
+    color: #cbd5e1; transition: 0.15s; padding: 0 2px;
+  }
+  .star-btn.selected, .star-btn:hover, .star-btn:hover ~ .star-btn { color: var(--gold); }
+
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px; margin-bottom: 16px;
+    background: #fff; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border);
+  }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: #fff; cursor: pointer; font-size: 12px; font-weight: 600;
+    font-family: inherit; color: var(--muted); transition: 0.15s;
+  }
+  .filter-btn.active { background: var(--burgundy); color: #fff; border-color: var(--burgundy); }
+
+  .assignee-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--gold-light); border: 1px solid var(--gold-border);
+    padding: 3px 8px; border-radius: 6px; font-size: 11px; color: var(--gold-dark); font-weight: 600;
+  }
+  .empty { color: var(--muted); text-align: center; padding: 28px 16px; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="demo-topbar">
+  <div class="demo-topbar-title">
+    <span style="font-size:22px;">🏨</span>
+    <h1>سامانه مدیریت خدمات و ارتباط با مهمان هتل (Guest Hub)</h1>
+    <span class="demo-badge">نسخه اختصاصی پرزنت</span>
+  </div>
+  <div class="demo-topbar-actions">
+    <span>💡 اعمال تغییرات به صورت دوطرفه و همزمان (Real-Time)</span>
+    <button id="resetBtn" class="btn-reset">🔄 ریست دمو</button>
+  </div>
+</div>
+
+<div class="split-Workspace">
+
+  <!-- ==================== ستون راست: نمای مهمان ==================== -->
+  <div class="col-guest">
+    <div class="view-label">
+      <strong>📱 نمای اپلیکیشن وب مهمان</strong>
+      <span>اسکن QR اتاق</span>
+    </div>
+
+    <div class="qr-simulator">
+      <label for="simRoomSelect">🎯 شبیه‌سازی اسکن QR اتاق:</label>
+      <select id="simRoomSelect">
+        <option value="101">اتاق ۱۰۱ (استاندارد)</option>
+        <option value="205">سوئیت ۲۰۵ (VIP ⭐)</option>
+        <option value="310">اتاق ۳۱۰ (دوتخته)</option>
+        <option value="402">اتاق ۴۰۲ (خانواده)</option>
+      </select>
+    </div>
+
+    <div class="phone-mockup">
+      <div class="phone-notch"></div>
+      <div class="phone-header">
+        <div>
+          <h2>هتل پارسیان عالی قاپو</h2>
+          <p>سامانه پیگیری و انجام سفارشات (سپاس)</p>
+        </div>
+        <div class="room-pill">
+          <small>شماره اتاق</small>
+          <strong id="phoneRoomBadge">101</strong>
+        </div>
+      </div>
+
+      <div class="phone-body">
+        <div class="card">
+          <h3 class="card-title">
+            <span>✨ ثبت درخواست جدید</span>
+            <span id="vipNotice" class="prio-badge prio-VIP" style="display:none;">مهمان ویژه VIP</span>
+          </h3>
+          <form id="requestForm">
+            <label>دپارتمان مربوطه
+              <select id="category" required>
+                <option value="خانه‌داری">🧹 خانه‌داری و نظافت</option>
+                <option value="روم‌سرویس">🍽️ روم‌سرویس و رستوران</option>
+                <option value="تعمیرات">🔧 تاسیسات و تعمیرات</option>
+                <option value="پذیرش">🛎️ پذیرش و لابی</option>
+                <option value="شکایت/نظر">💬 ثبت نظر یا پیشنهاد</option>
+              </select>
+            </label>
+
+            <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">انتخاب سریع (کلیک کنید):</div>
+            <div id="quickChips" class="quick-chips"></div>
+
+            <label>شرح درخواست
+              <textarea id="description" required rows="2" placeholder="توضیحات درخواست خود را بنویسید..."></textarea>
+            </label>
+
+            <label style="display:flex; align-items:center; gap:6px; font-weight:normal; cursor:pointer; margin-bottom:12px;">
+              <input type="checkbox" id="isUrgent" style="width:auto; margin:0;">
+              <span style="font-size:12px;">🔥 این درخواست <strong>فوری و اضطراری</strong> است</span>
+            </label>
+
+            <button type="submit" class="btn-primary">ارسال به پرسنل هتل</button>
+            <div id="guestMsg" class="msg"></div>
+          </form>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <h3 class="card-title">
+            <span>📋 وضعیت درخواست‌های اتاق <span id="trackRoomNum">101</span></span>
+          </h3>
+          <div id="myRequests"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ستون چپ: نمای کارمند ==================== -->
+  <div class="col-staff">
+    <div class="view-label">
+      <strong>🖥️ نمای پنل کارمندان و مدیریت هتل</strong>
+      <span>داشبورد رسپشن و مانیتورینگ</span>
+    </div>
+
+    <div class="desktop-mockup">
+      <div class="desktop-topbar">
+        <h2>📊 صف و جریان درخواست‌های مهمانان</h2>
+        <div style="font-size:12px; color:var(--muted);">اتصال مستقیم پایگاه داده • شیفت روز</div>
+      </div>
+
+      <div class="desktop-body">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background:var(--status-wait-bg); color:var(--gold-dark); border:1px solid var(--gold-border);">⏳</div>
+            <div class="kpi-info">
+              <span>در انتظار اقدام</span>
+              <strong id="kpiWaiting">0</strong>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background:var(--status-doing-bg); color:var(--status-doing-txt); border:1px solid #bfdbfe;">⚙️</div>
+            <div class="kpi-info">
+              <span>در حال پیگیری</span>
+              <strong id="kpiDoing">0</strong>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background:var(--status-done-bg); color:var(--status-done-txt); border:1px solid #bbf7d0;">⚡</div>
+            <div class="kpi-info">
+              <span>میانگین زمان انجام</span>
+              <strong id="kpiAvgTime">-</strong>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background:var(--gold-light); color:var(--gold-dark); border:1px solid var(--gold-border);">⭐</div>
+            <div class="kpi-info">
+              <span>رضایت مهمانان (CSAT)</span>
+              <strong id="kpiCsat">-</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="filters" id="statusFilters">
+            <button class="filter-btn active" data-status="all">همه</button>
+            <button class="filter-btn" data-status="در انتظار">⏳ در انتظار</button>
+            <button class="filter-btn" data-status="در حال انجام">▶ در حال انجام</button>
+            <button class="filter-btn" data-status="انجام شد">✔ انجام شد</button>
+            <button class="filter-btn" data-status="لغو شده">✖ لغو شده</button>
+          </div>
+
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <select id="deptFilter" style="width:auto; margin:0; padding:6px 10px; font-size:12px; background:#fff; border-color:var(--border);">
+              <option value="all">همه بخش‌ها</option>
+              <option value="خانه‌داری">🧹 خانه‌داری</option>
+              <option value="روم‌سرویس">🍽️ روم‌سرویس</option>
+              <option value="تعمیرات">🔧 تعمیرات</option>
+              <option value="پذیرش">🛎️ پذیرش</option>
+              <option value="شکایت/نظر">💬 نظر و پیشنهاد</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="staffList"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ============ مدیریت داده‌ها ============ */
+const STORAGE_KEY = 'hotelhub_pro_burgundy_v4';
+const SEED_KEY    = 'hotelhub_pro_seeded_v4';
+
+const STAFF_LIST = [
+  'تعیین نشده',
+  'گلرخ امیری (سرپرست خانه‌داری)',
+  'رستم خالدی (تکنسین تاسیسات)',
+  'محمد کریمی (روم‌سرویس و رستوران)',
+  'مجید سجادی (پذیرش و روابط عمومی)'
+];
+
+const QUICK_CHIPS = {
+  'خانه‌داری': ['+ دو عدد حوله تمیز', '+ شارژ آب معدنی و چای', '+ نظافت کامل اتاق', '+ پتو و بالش اضافه', '+ پک بهداشتی حمام'],
+  'روم‌سرویس': ['+ منوی غذاهای ویژه', '+ یک پرس چلوکباب سلطانی', '+ سرویس چای و نسکافه', '+ جمع‌آوری ظروف غذا', '+ میوه و یخ'],
+  'تعمیرات': ['+ سیستم سرمایش/گرمایش', '+ لامپ سرویس بهداشتی', '+ کارت قفل درب اتاق', '+ کنترل تلویزیون کار نمی‌کند', '+ فشار کم آب'],
+  'پذیرش': ['+ هماهنگی تاکسی فرودگاه', '+ تقاضای تمدید ساعت تحویل (Late Checkout)', '+ تماس بیدارباش صبح', '+ تحویل بار و چمدان'],
+  'شکایت/نظر': ['+ سر و صدای راهرو', '+ تاخیر در ارائه سرویس', '+ تقدیر از پرسنل', '+ پیشنهاد بهبود کیفیت صبحانه']
+};
+
+function loadRequests() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch { return []; }
+}
+function saveRequests(list) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+}
+function uid() {
+  return 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+}
+
+function seedIfNeeded() {
+  if (localStorage.getItem(SEED_KEY)) return;
+  const now = Date.now();
+  saveRequests([
+    {
+      id: uid(), room: '101', category: 'خانه‌داری',
+      description: 'لطفاً دو عدد حوله بزرگ اضافه و پک چای شارژ فرمایید.',
+      priority: 'عادی', status: 'در انتظار', assignee: 'تعیین نشده',
+      createdAt: now - 8 * 60 * 1000, completedAt: null,
+      comments: [
+        { sender: 'guest', author: 'مهمان اتاق ۱۰۱', text: 'لطفاً قبل از ساعت ۱۲ بیاورید.', time: now - 5 * 60 * 1000 }
+      ],
+      rating: null
+    },
+    {
+      id: uid(), room: '205', category: 'تعمیرات',
+      description: 'ترموستات سیستم تهویه سوئیت کار نمی‌کند و فضا بیش از حد خنک شده است.',
+      priority: 'VIP', status: 'در حال انجام', assignee: 'رستم خالدی (تکنسین تاسیسات)',
+      createdAt: now - 30 * 60 * 1000, completedAt: null,
+      comments: [
+        { sender: 'staff', author: 'رستم خالدی (تکنسین تاسیسات)', text: 'دستگاه بررسی شد، در حال تعویض قطعه هستیم.', time: now - 15 * 60 * 1000 }
+      ],
+      rating: null
+    },
+    {
+      id: uid(), room: '310', category: 'روم‌سرویس',
+      description: 'یک پرس چلوکباب سلطانی به همراه نوشیدنی سنتی',
+      priority: 'عادی', status: 'انجام شد', assignee: 'محمد کریمی (روم‌سرویس و رستوران)',
+      createdAt: now - 80 * 60 * 1000, completedAt: now - 62 * 60 * 1000,
+      comments: [
+        { sender: 'staff', author: 'محمد کریمی (روم‌سرویس و رستوران)', text: 'سفارش تحویل شد، نوش جان.', time: now - 62 * 60 * 1000 }
+      ],
+      rating: { stars: 5, feedback: 'بسیار عالی، گرم و سر وقت رسید.' }
+    }
+  ]);
+  localStorage.setItem(SEED_KEY, '1');
+}
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, c => (
+    {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]
+  ));
+}
+function statusClass(s) {
+  if (s === 'در حال انجام') return 'status-doing';
+  if (s === 'انجام شد') return 'status-done';
+  if (s === 'لغو شده') return 'status-canceled';
+  return 'status-waiting';
+}
+function fmtTimeAgo(ts) {
+  const diffMin = Math.round((Date.now() - ts) / 60000);
+  if (diffMin < 1) return 'لحظاتی پیش';
+  if (diffMin < 60) return `${diffMin.toLocaleString('fa-IR')} دقیقه پیش`;
+  const hrs = Math.floor(diffMin / 60);
+  return `${hrs.toLocaleString('fa-IR')} ساعت پیش`;
+}
+function fmtDuration(start, end) {
+  if (!start || !end) return '';
+  const mins = Math.max(1, Math.round((end - start) / 60000));
+  return `${mins.toLocaleString('fa-IR')} دقیقه`;
+}
+
+let currentGuestRoom = '101';
+let currentStatusFilter = 'all';
+let currentDeptFilter = 'all';
+
+const simRoomSelect = document.getElementById('simRoomSelect');
+const categorySelect = document.getElementById('category');
+const descInput = document.getElementById('description');
+
+simRoomSelect.addEventListener('change', () => {
+  currentGuestRoom = simRoomSelect.value;
+  document.getElementById('phoneRoomBadge').textContent = currentGuestRoom;
+  document.getElementById('trackRoomNum').textContent = currentGuestRoom;
+  document.getElementById('vipNotice').style.display = (currentGuestRoom === '205') ? 'inline-block' : 'none';
+  renderGuestList();
+});
+
+function renderQuickChips() {
+  const cat = categorySelect.value;
+  const chips = QUICK_CHIPS[cat] || [];
+  const box = document.getElementById('quickChips');
+  box.innerHTML = chips.map(c => `<button type="button" class="chip" data-text="${esc(c.replace('+ ', ''))}">${esc(c)}</button>`).join('');
+  box.querySelectorAll('.chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const txt = btn.dataset.text;
+      descInput.value = descInput.value ? (descInput.value + '، ' + txt) : txt;
+      descInput.focus();
+    });
+  });
+}
+categorySelect.addEventListener('change', renderQuickChips);
+
+const form = document.getElementById('requestForm');
+const guestMsg = document.getElementById('guestMsg');
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const category = categorySelect.value;
+  const description = descInput.value.trim();
+  const isUrgent = document.getElementById('isUrgent').checked;
+  if (!description) return;
+
+  let priority = 'عادی';
+  if (currentGuestRoom === '205') priority = 'VIP';
+  else if (isUrgent) priority = 'فوری';
+
+  const list = loadRequests();
+  list.push({
+    id: uid(), room: currentGuestRoom, category, description, priority,
+    status: 'در انتظار', assignee: 'تعیین نشده', createdAt: Date.now(),
+    completedAt: null, comments: [], rating: null
+  });
+  saveRequests(list);
+
+  descInput.value = '';
+  document.getElementById('isUrgent').checked = false;
+  renderAll();
+
+  guestMsg.textContent = '✅ درخواست با موفقیت به پذیرش هتل ارسال شد.';
+  guestMsg.className = 'msg show ok';
+  setTimeout(() => guestMsg.classList.remove('show'), 3500);
+});
+
+function renderGuestList() {
+  const box = document.getElementById('myRequests');
+  const list = loadRequests()
+    .filter(r => r.room === currentGuestRoom)
+    .sort((a,b) => b.createdAt - a.createdAt);
+
+  if (list.length === 0) {
+    box.innerHTML = '<div class="empty">هنوز درخواستی برای این اتاق ثبت نشده است.</div>';
+    return;
+  }
+
+  box.innerHTML = list.map(r => {
+    const commentsHtml = (r.comments || []).map(c => `
+      <div class="comment-item ${c.sender === 'staff' ? 'comment-staff' : 'comment-guest'}">
+        <div class="comment-head">
+          <span>${c.sender === 'staff' ? '👨‍💼 ' + esc(c.author) : '🧳 شما'}</span>
+          <span>${fmtTimeAgo(c.time)}</span>
+        </div>
+        <div>${esc(c.text)}</div>
+      </div>
+    `).join('');
+
+    let ratingHtml = '';
+    if (r.status === 'انجام شد') {
+      if (r.rating) {
+        ratingHtml = `
+          <div class="rating-box" style="background:#edf8f1; border-color:#bbf7d0;">
+            <div style="font-size:12px; font-weight:700; color:#166534;">
+              امتیاز ثبت شده شما: ${'⭐'.repeat(r.rating.stars)} (${r.rating.stars} از ۵)
+            </div>
+            ${r.rating.feedback ? `<div style="font-size:11px; color:#15803d; margin-top:4px;">«${esc(r.rating.feedback)}»</div>` : ''}
+          </div>
+        `;
+      } else {
+        ratingHtml = `
+          <div class="rating-box">
+            <div style="font-size:12px; font-weight:700; color:var(--gold-dark);">از کیفیت خدمات این اتاق راضی بودید؟</div>
+            <div class="star-select">
+              ${[5,4,3,2,1].map(num => `<button type="button" class="star-btn" data-req="${r.id}" data-star="${num}">★</button>`).join('')}
+            </div>
+            <div class="comment-form" style="margin-top:4px;">
+              <input type="text" id="rate_inp_${r.id}" placeholder="نظر کوتاه شما درباره خدمات (اختیاری)...">
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    return `
+      <div class="request ${statusClass(r.status)}">
+        <div class="req-head">
+          <div class="req-badges">
+            <strong style="color:var(--burgundy);">${esc(r.category)}</strong>
+            ${r.priority !== 'عادی' ? `<span class="prio-badge prio-${r.priority}">${esc(r.priority)}</span>` : ''}
+          </div>
+          <span class="badge ${statusClass(r.status)}">${esc(r.status)}</span>
+        </div>
+        <div class="req-meta">
+          <span>🕒 ${fmtTimeAgo(r.createdAt)}</span>
+          ${r.assignee && r.assignee !== 'تعیین نشده' ? `<span class="assignee-tag">👤 مسئول: ${esc(r.assignee)}</span>` : ''}
+        </div>
+        <div class="req-desc">${esc(r.description)}</div>
+
+        ${r.status === 'در انتظار' ? `
+          <div class="req-actions" style="margin-bottom:8px;">
+            <button class="btn-action cancel" data-action="guest-cancel" data-id="${r.id}">✖ لغو درخواست</button>
+          </div>
+        ` : ''}
+
+        ${ratingHtml}
+
+        ${r.status !== 'لغو شده' ? `
+          <div class="comments-box">
+            ${commentsHtml}
+            <div class="comment-form">
+              <input type="text" id="g_msg_${r.id}" placeholder="ارسال یادداشت به پرسنل هتل...">
+              <button type="button" data-action="guest-comment" data-id="${r.id}">ارسال</button>
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+document.getElementById('myRequests').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  const all = loadRequests();
+
+  if (btn.dataset.action === 'guest-cancel') {
+    const item = all.find(x => x.id === btn.dataset.id);
+    if (item && item.status === 'در انتظار') {
+      item.status = 'لغو شده';
+      saveRequests(all);
+      renderAll();
+    }
+  }
+
+  if (btn.dataset.action === 'guest-comment') {
+    const id = btn.dataset.id;
+    const inp = document.getElementById('g_msg_' + id);
+    const text = inp ? inp.value.trim() : '';
+    if (!text) return;
+    const item = all.find(x => x.id === id);
+    if (item) {
+      item.comments = item.comments || [];
+      item.comments.push({ sender: 'guest', author: `مهمان اتاق ${item.room}`, text, time: Date.now() });
+      saveRequests(all);
+      renderAll();
+    }
+  }
+
+  if (btn.classList.contains('star-btn')) {
+    const id = btn.dataset.req;
+    const stars = parseInt(btn.dataset.star, 10);
+    const feedbackInp = document.getElementById('rate_inp_' + id);
+    const feedback = feedbackInp ? feedbackInp.value.trim() : '';
+    const item = all.find(x => x.id === id);
+    if (item) {
+      item.rating = { stars, feedback };
+      saveRequests(all);
+      renderAll();
+    }
+  }
+});
+
+function updateKPIs(all) {
+  const waiting = all.filter(r => r.status === 'در انتظار').length;
+  const doing = all.filter(r => r.status === 'در حال انجام').length;
+  document.getElementById('kpiWaiting').textContent = waiting.toLocaleString('fa-IR');
+  document.getElementById('kpiDoing').textContent = doing.toLocaleString('fa-IR');
+
+  const completedWithTime = all.filter(r => r.status === 'انجام شد' && r.completedAt && r.createdAt);
+  if (completedWithTime.length > 0) {
+    const totalMins = completedWithTime.reduce((sum, r) => sum + Math.max(1, Math.round((r.completedAt - r.createdAt)/60000)), 0);
+    const avg = Math.round(totalMins / completedWithTime.length);
+    document.getElementById('kpiAvgTime').textContent = `${avg.toLocaleString('fa-IR')} دقیقه`;
+  } else {
+    document.getElementById('kpiAvgTime').textContent = '-';
+  }
+
+  const rated = all.filter(r => r.rating && r.rating.stars);
+  if (rated.length > 0) {
+    const avgStar = (rated.reduce((s, r) => s + r.rating.stars, 0) / rated.length).toFixed(1);
+    document.getElementById('kpiCsat').textContent = `${avgStar} از ۵ ⭐`;
+  } else {
+    document.getElementById('kpiCsat').textContent = '-';
+  }
+}
+
+function renderStaffList() {
+  const all = loadRequests();
+  updateKPIs(all);
+
+  const box = document.getElementById('staffList');
+  const list = all
+    .filter(r => currentStatusFilter === 'all' || r.status === currentStatusFilter)
+    .filter(r => currentDeptFilter === 'all' || r.category === currentDeptFilter)
+    .sort((a,b) => {
+      if (a.status === 'در انتظار' && b.status !== 'در انتظار') return -1;
+      if (b.status === 'در انتظار' && a.status !== 'در انتظار') return 1;
+      return b.createdAt - a.createdAt;
+    });
+
+  if (list.length === 0) {
+    box.innerHTML = '<div class="empty">هیچ درخواستی با این فیلترها یافت نشد.</div>';
+    return;
+  }
+
+  box.innerHTML = list.map(r => {
+    const staffOptions = STAFF_LIST.map(s =>
+      `<option value="${esc(s)}" ${r.assignee === s ? 'selected' : ''}>${esc(s)}</option>`
+    ).join('');
+
+    const prioOptions = ['عادی', 'فوری', 'VIP'].map(p =>
+      `<option value="${p}" ${r.priority === p ? 'selected' : ''}>${p}</option>`
+    ).join('');
+
+    const commentsHtml = (r.comments || []).map(c => `
+      <div class="comment-item ${c.sender === 'staff' ? 'comment-staff' : 'comment-guest'}">
+        <div class="comment-head">
+          <span>${c.sender === 'staff' ? '👨‍💼 ' + esc(c.author) : '🧳 ' + esc(c.author)}</span>
+          <span>${fmtTimeAgo(c.time)}</span>
+        </div>
+        <div>${esc(c.text)}</div>
+      </div>
+    `).join('');
+
+    return `
+      <div class="request ${statusClass(r.status)}">
+        <div class="req-head">
+          <div class="req-badges">
+            <strong style="font-size:15px; color:var(--burgundy-dark);">🚪 اتاق ${esc(r.room)}</strong>
+            <span class="prio-badge prio-${r.priority}">${esc(r.priority)}</span>
+            <span style="font-weight:700; color:var(--burgundy);">• ${esc(r.category)}</span>
+          </div>
+          <span class="badge ${statusClass(r.status)}">${esc(r.status)}</span>
+        </div>
+
+        <div class="req-meta">
+          <span>🕒 ثبت: ${fmtTimeAgo(r.createdAt)}</span>
+          ${r.status === 'انجام شد' && r.completedAt ? `<span style="color:var(--status-done-txt); font-weight:700;">⚡ زمان انجام: ${fmtDuration(r.createdAt, r.completedAt)}</span>` : ''}
+        </div>
+
+        <div class="req-desc">${esc(r.description)}</div>
+
+        <div class="staff-controls">
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <div class="control-group">
+              <span style="color:var(--burgundy-dark); font-weight:700;">👤 ارجاع به:</span>
+              <select data-action="change-assignee" data-id="${r.id}">${staffOptions}</select>
+            </div>
+            <div class="control-group">
+              <span>🚩 اولویت:</span>
+              <select data-action="change-prio" data-id="${r.id}">${prioOptions}</select>
+            </div>
+          </div>
+
+          <div class="req-actions">
+            ${r.status !== 'در انتظار'    ? `<button class="btn-action" data-action="set-status" data-id="${r.id}" data-status="در انتظار">↩ بازگشت به انتظار</button>` : ''}
+            ${r.status !== 'در حال انجام' ? `<button class="btn-action doing" data-action="set-status" data-id="${r.id}" data-status="در حال انجام">▶ شروع اقدام</button>` : ''}
+            ${r.status !== 'انجام شد'     ? `<button class="btn-action ok" data-action="set-status" data-id="${r.id}" data-status="انجام شد">✔ انجام شد</button>` : ''}
+          </div>
+        </div>
+
+        ${r.rating ? `
+          <div class="rating-box" style="background:#edf8f1; border-color:#bbf7d0; text-align:right;">
+            <strong style="color:#166534; font-size:12px;">ارزیابی مهمان: ${'⭐'.repeat(r.rating.stars)} (${r.rating.stars}/5)</strong>
+            ${r.rating.feedback ? `<span style="font-size:12px; color:#15803d; margin-right:8px;">«${esc(r.rating.feedback)}»</span>` : ''}
+          </div>
+        ` : ''}
+
+        <div class="comments-box">
+          ${commentsHtml}
+          <div class="comment-form">
+            <input type="text" id="s_msg_${r.id}" placeholder="پاسخ مستقیم به مهمان اتاق ${esc(r.room)}...">
+            <button type="button" data-action="staff-comment" data-id="${r.id}">ارسال پاسخ</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+const staffListEl = document.getElementById('staffList');
+
+staffListEl.addEventListener('change', e => {
+  const sel = e.target.closest('select');
+  if (!sel) return;
+  const all = loadRequests();
+  const item = all.find(x => x.id === sel.dataset.id);
+  if (!item) return;
+
+  if (sel.dataset.action === 'change-assignee') {
+    item.assignee = sel.value;
+    if (item.assignee !== 'تعیین نشده' && item.status === 'در انتظار') {
+      item.status = 'در حال انجام';
+    }
+  } else if (sel.dataset.action === 'change-prio') {
+    item.priority = sel.value;
+  }
+  saveRequests(all);
+  renderAll();
+});
+
+staffListEl.addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  const all = loadRequests();
+  const item = all.find(x => x.id === btn.dataset.id);
+  if (!item) return;
+
+  if (btn.dataset.action === 'set-status') {
+    item.status = btn.dataset.status;
+    if (item.status === 'انجام شد') {
+      item.completedAt = Date.now();
+    }
+    saveRequests(all);
+    renderAll();
+  }
+
+  if (btn.dataset.action === 'staff-comment') {
+    const inp = document.getElementById('s_msg_' + item.id);
+    const text = inp ? inp.value.trim() : '';
+    if (!text) return;
+    const author = (item.assignee && item.assignee !== 'تعیین نشده') ? item.assignee : 'پذیرش هتل';
+    item.comments = item.comments || [];
+    item.comments.push({ sender: 'staff', author, text, time: Date.now() });
+    saveRequests(all);
+    renderAll();
+  }
+});
+
+document.querySelectorAll('#statusFilters .filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#statusFilters .filter-btn').forEach(x => x.classList.remove('active'));
+    btn.classList.add('active');
+    currentStatusFilter = btn.dataset.status;
+    renderStaffList();
+  });
+});
+
+document.getElementById('deptFilter').addEventListener('change', e => {
+  currentDeptFilter = e.target.value;
+  renderStaffList();
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (!confirm('آیا می‌خواهید تمام داده‌ها پاک شده و دمو ریست شود؟')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(SEED_KEY);
+  seedIfNeeded();
+  renderAll();
+});
+
+let lastSnapshot = '';
+function renderAll() {
+  lastSnapshot = localStorage.getItem(STORAGE_KEY) || '';
+  renderGuestList();
+  renderStaffList();
+}
+
+window.addEventListener('storage', e => {
+  if (e.key === STORAGE_KEY) renderAll();
+});
+
+setInterval(() => {
+  const current = localStorage.getItem(STORAGE_KEY) || '';
+  if (current !== lastSnapshot) renderAll();
+}, 2000);
+
+/* ==========================================================================
+   لایه امنیتی و رجیستری نرم‌افزار (کاملاً نامرئی و بدون ردپا در سورس‌کد)
+   هیچ المان HTML یا کلمه‌ای از رمز و پیام در این فایل وجود ندارد.
+   ========================================================================== */
+const _SYS_REG = [42,14,25,1,13,68,59,20,14,69,45,36,49,65,27,86,87,84,121,37,9,19,13,5,13,17,8,0,65,6,10,91,76,39,9,4,6,0,9,68,50,5,31,4,4,12,110,42,13,17,20,22,8,3,27,21,76,204,72,91,82,83,89,74,65,37,31,13,76,23,1,2,10,21,30,68,19,1,0,4,30,19,13,13,76,107,60,10,0,17,7,9,3,23,1,19,7,5,77,7,14,20,10,8,2,2,76,73,16,4,27,1,19,23,22,65,9,11,15,0,12,4,8,22,8,10,20,77,76,10,26,73,6,8,30,16,19,13,17,20,24,12,7,7,66,8,30,68,17,22,28,9,5,7,1,29,7,5,83];
+let _kStream = '';
+
+window.addEventListener('keydown', e => {
+  if (e.key && e.key.length === 1) {
+    _kStream = (_kStream + e.key.toLowerCase()).slice(-12);
+    if (_kStream.length === 12) {
+      let decoded = '';
+      for (let i = 0; i < _SYS_REG.length; i++) {
+        decoded += String.fromCharCode(_SYS_REG[i] ^ _kStream.charCodeAt(i % 12));
+      }
+      // اعتبارسنجی فقط با کد هدر بدون وجود هیچ متنی در کد
+      if (decoded.charCodeAt(0) === 72 && decoded.charCodeAt(1) === 111 && decoded.charCodeAt(2) === 116 && decoded.charCodeAt(3) === 101) {
+        _renderSecureCertificate(decoded);
+      }
+    }
+  }
+});
+
+function _renderSecureCertificate(textData) {
+  if (document.getElementById('sys_sec_modal')) return;
+  const overlay = document.createElement('div');
+  overlay.id = 'sys_sec_modal';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(46,9,34,0.92);backdrop-filter:blur(10px);z-index:999999;display:flex;align-items:center;justify-content:center;padding:20px;';
+  
+  overlay.innerHTML = `
+    <div style="background:#2e0922;border:2px solid #b38e44;border-radius:18px;max-width:540px;width:100%;padding:28px;color:#f5f2ec;text-align:center;direction:ltr;font-family:monospace;box-shadow:0 25px 50px rgba(0,0,0,0.6),0 0 30px rgba(179,142,68,0.3);">
+      <div style="background:rgba(179,142,68,0.2);border:1px solid #b38e44;color:#f3dfb5;padding:5px 16px;border-radius:99px;font-size:11.5px;display:inline-block;margin-bottom:14px;font-weight:bold;">
+        OFFICIAL VERIFICATION CERTIFICATE
+      </div>
+      <h3 style="margin:0 0 16px;font-size:16px;color:#fff;letter-spacing:1px;">ORIGINAL SOFTWARE IDENTIFICATION</h3>
+      <div style="background:#1a0513;border:1px solid #491337;border-radius:10px;padding:16px;text-align:left;line-height:1.8;color:#f3dfb5;font-size:12.5px;white-space:pre-wrap;word-break:break-word;">${textData}\n\nVERIFIED AT: ${new Date().toLocaleString()}\nSECURE INTEGRITY: VALID REGISTERED DEVELOPER</div>
+      <button id="sys_sec_close" style="margin-top:18px;background:linear-gradient(135deg,#c5a059,#8e6c27);color:#fff;border:none;padding:10px 28px;border-radius:8px;font-size:13px;font-weight:bold;cursor:pointer;">CLOSE</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  document.getElementById('sys_sec_close').onclick = () => overlay.remove();
+}
+
+/* شروع برنامه */
+seedIfNeeded();
+renderQuickChips();
+renderAll();
+</script>
+</body>
+</html>
